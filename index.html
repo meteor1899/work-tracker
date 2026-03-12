@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作记录与计划追踪 Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        header h1 { font-size: 28px; margin-bottom: 10px; }
+        header p { opacity: 0.8; font-size: 14px; }
+        .export-btn {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #27ae60;
+        }
+        .main-content { padding: 30px; }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .section h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        input, select, textarea {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 150px;
+        }
+        textarea { width: 100%; min-height: 80px; resize: vertical; }
+        button {
+            padding: 12px 25px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        button:hover { background: #2980b9; }
+        button.danger { background: #e74c3c; }
+        button.danger:hover { background: #c0392b; }
+        button.success { background: #27ae60; }
+        button.success:hover { background: #219a52; }
+        button.warning { background: #f39c12; }
+        button.warning:hover { background: #d68910; }
+        .task-list { margin-top: 20px; }
+        .task-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        .task-item:hover { transform: translateX(5px); }
+        .task-item.completed { border-left-color: #27ae60; opacity: 0.7; }
+        .task-item.important { border-left-color: #e74c3c; }
+        .task-item.urgent { border-left-color: #f39c12; }
+        .task-info { flex: 1; }
+        .task-title { font-weight: bold; margin-bottom: 5px; }
+        .task-meta { font-size: 12px; color: #7f8c8d; }
+        .task-actions { display: flex; gap: 8px; }
+        .task-actions button { padding: 8px 15px; font-size: 12px; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .stat-number { font-size: 24px; font-weight: bold; color: #3498db; }
+        .stat-label { font-size: 12px; color: #7f8c8d; margin-top: 5px; }
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .date-selector label { font-weight: bold; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab {
+            padding: 10px 20px;
+            background: #ecf0f1;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab.active { background: #3498db; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .priority-select, .category-select { width: 120px; }
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-right: 5px;
+        }
+        .tag-work { background: #3498db; color: white; }
+        .tag-personal { background: #9b59b6; color: white; }
+        .tag-urgent { background: #e74c3c; color: white; }
+        .tag-meeting { background: #f39c12; color: white; }
+        .tag-other { background: #95a5a6; color: white; }
+        .reminder-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        .reminder-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .collaboration-section {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .user-list {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .user-tag {
+            background: #3498db;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+        @media (max-width: 768px) {
+            .input-group { flex-direction: column; }
+            input, select, textarea { width: 100%; }
+            .export-btn { position: static; transform: none; margin-top: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 工作记录与计划追踪 Pro</h1>
+            <p>记录每日工作，追踪进度，高效安排计划</p>
+            <button class="export-btn" onclick="exportToExcel()">📊 导出Excel</button>
+        </header>
+
+        <div class="main-content">
+            <!-- 日期选择 -->
+            <div class="date-selector">
+                <label>📅 选择日期：</label>
+                <input type="date" id="currentDate">
+                <button onclick="goToToday()">今天</button>
+            </div>
+
+            <!-- 标签页 -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('today')">今日工作</button>
+                <button class="tab" onclick="switchTab('plan')">工作计划</button>
+                <button class="tab" onclick="switchTab('reminder')">提醒设置</button>
+                <button class="tab" onclick="switchTab('collaboration')">多人协作</button>
+                <button class="tab" onclick="switchTab('history')">历史记录</button>
+            </div>
+
+            <!-- 今日工作 -->
+            <div id="today" class="tab-content active">
+                <div class="section">
+                    <h2>➕ 添加今日工作</h2>
+                    <div class="input-group">
+                        <input type="text" id="taskInput" placeholder="输入工作任务...">
+                        <select id="prioritySelect" class="priority-select">
+                            <option value="normal">普通</option>
+                            <option value="important">重要</option>
+                            <option value="urgent">紧急</option>
+                        </select>
+                        <select id="categorySelect" class="category-select">
+                            <option value="work">工作</option>
+                            <option value="personal">个人</option>
+                            <option value="meeting">会议</option>
+                            <option value="other">其他</option>
+                        </select>
+                        <button onclick="addTask()">添加任务</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📝 今日任务列表</h2>
+                    <div id="taskList" class="task-list"></div>
+                </div>
+
+                <div class="section">
+                    <h2>📊 今日统计</h2>
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalTasks">0</div>
+                            <div class="stat-label">总任务</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="completedTasks">0</div>
+                            <div class="stat-label">已完成</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="pendingTasks">0</div>
+                            <div class="stat-label">待完成</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="completionRate">0%</div>
+                            <div class="stat-label">完成率</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 工作计划 -->
+            <div id="plan" class="tab-content">
+                <div class="section">
+                    <h2>🎯 添加工作计划</h2>
+                    <div class="input-group">
+                        <input type="text" id="planInput" placeholder="输入计划内容...">
+                        <input type="date" id="planStartDate" placeholder="开始日期">
+                        <input type="date" id="planEndDate" placeholder="结束日期">
+                        <select id="planCycle">
+                            <option value="none">无周期</option>
+                            <option value="daily">每天</option>
+                            <option value="weekly">每周</option>
+                            <option value="monthly">每月</option>
+                        </select>
+                        <button onclick="addPlan()">添加计划</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>📋 工作计划列表</h2>
+                    <div id="planList" class="task-list"></div>
+                </div>
+            </div>
+
+            <!-- 提醒设置 -->
+            <div id="reminder" class="tab-content">
+                <div class="section">
+                    <h2>⏰ 添加提醒</h2>
+                    <div class="input-group">
+                        <input type="text" id="reminderInput" placeholder="提醒内容...">
+                        <input type="datetime-local" id="reminderTime">
+                        <button onclick="addReminder()">添加提醒</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>🔔 提醒列表</h2>
+                    <div id="reminderList" class="reminder-list"></div>
+                </div>
+            </div>
+
+            <!-- 多人协作 -->
+            <div id="collaboration" class="tab-content">
+                <div class="section">
+                    <h2>👥 添加协作者</h2>
+                    <div class="input-group">
+                        <input type="text" id="userInput" placeholder="输入协作者姓名...">
+                        <input type="email" id="userEmail" placeholder="邮箱（可选）">
+                        <button onclick="addUser()">添加协作者</button>
+                    </div>
+                    <div class="collaboration-section">
+                        <h3>当前协作者</h3>
+                        <div id="userList" class="user-list"></div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>🤝 分配任务</h2>
+                    <div class="input-group">
+                        <select id="assignTaskSelect"></select>
+                        <select id="assignUserSelect"></select>
+                        <button onclick="assignTask()">分配任务</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 历史记录 -->
+            <div id="history" class="tab-content">
+                <div class="section">
+                    <h2>📅 历史工作记录</h2>
+                    <div id="historyList" class="task-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        let tasks = JSON.parse(localStorage.getItem('workTasks')) || {};
+        let plans = JSON.parse(localStorage.getItem('workPlans')) || [];
+        let reminders = JSON.parse(localStorage.getItem('workReminders')) || [];
+        let users = JSON.parse(localStorage.getItem('workUsers')) || [];
+        let assignedTasks = JSON.parse(localStorage.getItem('assignedTasks')) || {};
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('currentDate').value = today;
+            document.getElementById('planStartDate').value = today;
+            document.getElementById('planEndDate').value = today;
+            
+            loadTasks();
+            loadPlans();
+            loadReminders();
+            loadUsers();
+            loadHistory();
+            
+            document.getElementById('currentDate').addEventListener('change', loadTasks);
+            
+            // 检查提醒
+            setInterval(checkReminders, 60000); // 每分钟检查一次
+        });
+
+        // 切换标签页
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'collaboration') {
+                updateAssignSelects();
+            }
+        }
+
+        // 获取当前日期
+        function getCurrentDate() {
+            return document.getElementById('currentDate').value;
+        }
+
+        // 添加任务
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const priority = document.getElementById('prioritySelect').value;
+            const category = document.getElementById('categorySelect').value;
+            const taskText = input.value.trim();
+            
+            if (!taskText) {
+                alert('请输入任务内容！');
+                return;
+            }
+            
+            const date = getCurrentDate();
+            if (!tasks[date]) {
+                tasks[date] = [];
+            }
+            
+            const task = {
+                id: Date.now(),
+                text: taskText,
+                priority: priority,
+                category: category,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            tasks[date].push(task);
+            saveTasks();
+            loadTasks();
+            
+            input.value = '';
+            document.getElementById('prioritySelect').value = 'normal';
+            document.getElementById('categorySelect').value = 'work';
+        }
+
+        // 加载任务
+        function loadTasks() {
+            const date = getCurrentDate();
+            const taskList = document.getElementById('taskList');
+            const dayTasks = tasks[date] || [];
+            
+            taskList.innerHTML = '';
+            
+            if (dayTasks.length === 0) {
+                taskList.innerHTML = '<p style="text-align: center; color: #7f8c8d; padding: 20px;">暂无任务，添加一个吧！</p>';
+            } else {
+                dayTasks.forEach(task => {
+                    const taskItem = document.createElement('div');
+                    taskItem.className = `task-item ${task.completed ? 'completed' : ''} ${task.priority !== 'normal' ? task.priority : ''}`;
+                    
+                    const tagClass = `tag-${task.category}`;
+                    const assignedUser = assignedTasks[task.id] ? ` 👤 ${assignedTasks[task.id]}` : '';
+                    
+                    taskItem.innerHTML = `
+                        <div class="task-info">
+                            <div class="task-title">
+                                <span class="tag ${tagClass}">${getCategoryName(task.category)}</span>
+                                ${task.text}
+                                ${assignedUser}
+                            </div>
+                            <div class="task-meta">
+                                ${task.priority === 'important' ? '🔴 重要' : task.priority === 'urgent' ? '🟠 紧急' : '⚪ 普通'}
+                                ${task.completed ? ' ✅ 已完成' : ''}
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button class="success" onclick="toggleTask(${task.id})">${task.completed ? '取消' : '完成'}</button>
+                            <button class="danger" onclick="deleteTask(${task.id})">删除</button>
+                        </div>
+                    `;
+                    taskList.appendChild(taskItem);
+                });
+            }
+            
+            updateStats(dayTasks);
+        }
+
+        // 获取分类名称
+        function getCategoryName(category) {
+            const names = {
+                work: '工作',
+                personal: '个人',
+                meeting: '会议',
+                other: '其他'
+            };
+            return names[category] || category;
+        }
+
+        // 切换任务完成状态
+        function toggleTask(taskId) {
+            const date = getCurrentDate();
+            const task = tasks[date].find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                loadTasks();
+            }
+        }
+
+        // 删除任务
+        function deleteTask(taskId) {
+            if (!confirm('确定要删除这个任务吗？')) return;
+            
+            const date = getCurrentDate();
+            tasks[date] = tasks[date].filter(t => t.id !== taskId);
+            delete assignedTasks[taskId];
+            saveTasks();
+            saveAssignedTasks();
+            loadTasks();
+        }
+
+        // 更新统计
+        function updateStats(dayTasks) {
+            const total = dayTasks.length;
+            const completed = dayTasks.filter(t => t.completed).length;
+            const pending = total - completed;
+            const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+            
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('pendingTasks').textContent = pending;
+            document.getElementById('completionRate').textContent = rate + '%';
+        }
+
+        // 添加计划
+        function addPlan() {
+            const input = document.getElementById('planInput');
+            const startDate = document.getElementById('planStartDate').value;
+            const endDate = document.getElementById('planEndDate').value;
+            const cycle = document.getElementById('planCycle').value;
+            const planText = input.value.trim();
+            
+            if (!planText || !startDate || !endDate) {
+                alert('请输入计划内容和日期！');
+                return;
+            }
+            
+            const plan = {
+                id: Date.now(),
+                text: planText,
+                startDate: startDate,
+                endDate: endDate,
+                cycle: cycle,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            plans.push(plan);
+            savePlans();
+            loadPlans();
+            
+            input.value = '';
+        }
+
+        // 加载计划
+        function loadPlans() {
+            const planList = document.getElementById('planList');
+            const sortedPlans = [...plans].sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+            
+            planList.innerHTML = '';
+            
+            if (sortedPlans.length === 0) {
+                planList.innerHTML = '<p style="text-align: center; color: #7f8c8d; padding: 20px;">暂无计划，添加一个吧！</p>';
+            } else {
+                sortedPlans.forEach(plan => {
+                    const cycleText = {
+                        none: '',
+                        daily: '🔄 每天',
+                        weekly: '🔄 每周',
+                        monthly: '🔄 每月'
+                    }[plan.cycle];
+                    
+                    const planItem = document.createElement('div');
+                    planItem.className = `task-item ${plan.completed ? 'completed' : ''}`;
+                    planItem.innerHTML = `
+                        <div class="task-info">
+                            <div class="task-title">${plan.text}</div>
+                            <div class="task-meta">
+                                📅 ${plan.startDate} 至 ${plan.endDate}
+                                ${cycleText ? ` ${cycleText}` : ''}
+                                ${plan.completed ? ' ✅ 已完成' : ''}
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button class="success" onclick="togglePlan(${plan.id})">${plan.completed ? '取消' : '完成'}</button>
+                            <button class="danger" onclick="deletePlan(${plan.id})">删除</button>
+                        </div>
+                    `;
+                    planList.appendChild(planItem);
+                });
+            }
+        }
+
+        // 切换计划完成状态
+        function togglePlan(planId) {
+            const plan = plans.find(p => p.id === planId);
+            if (plan) {
+                plan.completed = !plan.completed;
+                savePlans();
+                loadPlans();
+            }
+        }
+
+        // 删除计划
+        function deletePlan(planId) {
+            if (!confirm('确定要删除这个计划吗？')) return;
+            
+            plans = plans.filter(p => p.id !== planId);
+            savePlans();
+            loadPlans();
+        }
+
+        // 添加提醒
+        function addReminder() {
+            const input = document.getElementById('reminderInput');
+            const timeInput = document.getElementById('reminderTime');
+            const reminderText = input.value.trim();
+            const reminderTime = timeInput.value;
+            
+            if (!reminderText || !reminderTime) {
+                alert('请输入提醒内容和时间！');
+                return;
+            }
+            
+            const reminder = {
+                id: Date.now(),
+                text: reminderText,
+                time: reminderTime,
+                notified: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            reminders.push(reminder);
+            saveReminders();
+            loadReminders();
+            
+            input.value = '';
+            timeInput.value = '';
+        }
+
+        // 加载提醒
+        function loadReminders() {
+            const reminderList = document.getElementById('reminderList');
+            const sortedReminders = [...reminders].sort((a, b) => new Date(a.time) - new Date(b.time));
+            
+            reminderList.innerHTML = '';
+            
+            if (sortedReminders.length === 0) {
+                reminderList.innerHTML = '<p style="text-align: center; color: #7f8c8d; padding: 20px;">暂无提醒</p>';
+            } else {
+                sortedReminders.forEach(reminder => {
+                    const reminderItem = document.createElement('div');
+                    reminderItem.className = 'reminder-item';
+                    reminderItem.innerHTML = `
+                        <div>
+                            <strong>${reminder.text}</strong><br>
+                            <small>${new Date(reminder.time).toLocaleString()}</small>
+                        </div>
+                        <button class="danger" onclick="deleteReminder(${reminder.id})">删除</button>
+                    `;
+                    reminderList.appendChild(reminderItem);
+                });
+            }
+        }
+
+        // 删除提醒
+        function deleteReminder(reminderId) {
+            reminders = reminders.filter(r => r.id !== reminderId);
+            saveReminders();
+            loadReminders();
+        }
+
+        // 检查提醒
+        function checkReminders() {
+            const now = new Date();
+            reminders.forEach(reminder => {
+                if (!reminder.notified && new Date(reminder.time) <= now) {
+                    // 浏览器通知
+                    if (Notification.permission === 'granted') {
+                        new Notification('工作提醒', { body: reminder.text });
+                    } else {
+                        alert(`提醒：${reminder.text}`);
+                    }
+                    reminder.notified = true;
+                    saveReminders();
+                }
+            });
+        }
+
+        // 请求通知权限
+        if (Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        // 添加用户
+        function addUser() {
+            const nameInput = document.getElementById('userInput');
+            const emailInput = document.getElementById('userEmail');
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            
+            if (!name) {
+                alert('请输入协作者姓名！');
+                return;
+            }
+            
+            const user = {
+                id: Date.now(),
+                name: name,
+                email: email
+            };
+            
+            users.push(user);
+            saveUsers();
+            loadUsers();
+            
+            nameInput.value = '';
+            emailInput.value = '';
+        }
+
+        // 加载用户
+        function loadUsers() {
+            const userList = document.getElementById('userList');
+            userList.innerHTML = '';
+            
+            users.forEach(user => {
+                const userTag = document.createElement('div');
+                userTag.className = 'user-tag';
+                userTag.innerHTML = `${user.name} <span style="cursor:pointer;" onclick="deleteUser(${user.id})">×</span>`;
+                userList.appendChild(userTag);
+            });
+        }
+
+        // 删除用户
+        function deleteUser(userId) {
+            users = users.filter(u => u.id !== userId);
+            saveUsers();
+            loadUsers();
+        }
+
+        // 更新分配选择框
+        function updateAssignSelects() {
+            const taskSelect = document.getElementById('assignTaskSelect');
+            const userSelect = document.getElementById('assignUserSelect');
+            
+            // 获取今日任务
+            const date = getCurrentDate();
+            const dayTasks = tasks[date] || [];
+            
+            taskSelect.innerHTML = '<option value="">选择任务</option>';
+            dayTasks.forEach(task => {
+                if (!task.completed) {
+                    taskSelect.innerHTML += `<option value="${task.id}">${task.text}</option>`;
+                }
+            });
+            
+            userSelect.innerHTML = '<option value="">选择协作者</option>';
+            users.forEach(user => {
+                userSelect.innerHTML += `<option value="${user.name}">${user.name}</option>`;
+            });
+        }
+
+        // 分配任务
+        function assignTask() {
+            const taskId = document.getElementById('assignTaskSelect').value;
+            const userName = document.getElementById('assignUserSelect').value;
+            
+            if (!taskId || !userName) {
+                alert('请选择任务和协作者！');
+                return;
+            }
+            
+            assignedTasks[taskId] = userName;
+            saveAssignedTasks();
+            loadTasks();
+            
+            alert(`任务已分配给 ${userName}`);
+        }
+
+        // 导出到Excel
+        function exportToExcel() {
+            let csv = '日期,任务,优先级,分类,状态,协作者\n';
+            
+            Object.keys(tasks).sort().forEach(date => {
+                tasks[date].forEach(task => {
+                    const status = task.completed ? '已完成' : '待完成';
+                    const assignedUser = assignedTasks[task.id] || '';
+                    csv += `${date},${task.text},${task.priority},${getCategoryName(task.category)},${status},${assignedUser}\n`;
+                });
+            });
+            
+            // 添加计划
+            csv += '\n计划,开始日期,结束日期,周期,状态\n';
+            plans.forEach(plan => {
+                const status = plan.completed ? '已完成' : '待完成';
+                csv += `${plan.text},${plan.startDate},${plan.endDate},${plan.cycle},${status}\n`;
+            });
+            
+            // 下载CSV文件
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `工作记录_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+        }
+
+        // 跳转到今天
+        function goToToday() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('currentDate').value = today;
+            loadTasks();
+        }
+
+        // 保存数据
+        function saveTasks() { localStorage.setItem('workTasks', JSON.stringify(tasks)); }
+        function savePlans() { localStorage.setItem('workPlans', JSON.stringify(plans)); }
+        function saveReminders() { localStorage.setItem('workReminders', JSON.stringify(reminders)); }
+        function saveUsers() { localStorage.setItem('workUsers', JSON.stringify(users)); }
+        function saveAssignedTasks() { localStorage.setItem('assignedTasks', JSON.stringify(assignedTasks)); }
+
+        // 键盘快捷键
+        document.getElementById('taskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addTask();
+        });
+        document.getElementById('planInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addPlan();
+        });
+        document.getElementById('reminderInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addReminder();
+        });
+    </script>
+</body>
+</html>
